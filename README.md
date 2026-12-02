@@ -17,7 +17,16 @@ No accounts, no servers, no analytics, no network requests. Settings and stats s
 
 ## Install from source
 1. Open `about:debugging#/runtime/this-firefox`
-2. Click **Load Temporary Add-on** and pick `manifest.json`
+2. Click **Load Temporary Add-on** and pick `src/manifest.json`
+
+## Build
+Zip the contents of `src/` (not the folder itself) for upload to addons.mozilla.org:
+
+```bash
+cd src && zip -r ../breathgate.zip . -x '.*'
+```
+
+Or with Mozilla's [web-ext](https://github.com/mozilla/web-ext): `npx web-ext build -s src` and `npx web-ext lint -s src`.
 
 ## Support
 Found a bug or have an idea? [Open an issue](https://github.com/elohimuadi/breathgate/issues/new/choose).
