@@ -1,0 +1,55 @@
+body { min-height: 100vh; display: grid; place-items: center; }
+.wrap { width: min(560px, 92vw); text-align: center; padding: 48px 0; }
+.site {
+  display: inline-block;
+  margin: 0 0 28px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+h1 { font-size: 34px; font-weight: 650; letter-spacing: -0.02em; margin: 28px 0 6px; }
+.sub { color: var(--muted); margin: 0 0 28px; font-size: 16px; }
+
+.orb-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto; display: grid; place-items: center; }
+.orb {
+  position: absolute; inset: 0; margin: auto;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent), white 30%), var(--accent) 55%, color-mix(in srgb, var(--accent), black 35%));
+  opacity: 0.85;
+  transform: scale(0.55);
+  animation: breathe 8s ease-in-out infinite;
+  box-shadow: 0 0 80px color-mix(in srgb, var(--accent), transparent 65%);
+}
+.orb-wrap.done .orb { animation-play-state: paused; opacity: 0.35; }
+.orb-wrap.paused .orb { animation-play-state: paused; }
+@keyframes breathe {
+  0%, 100% { transform: scale(0.55); }
+  50% { transform: scale(1); }
+}
+.orb-label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent-ink); font-weight: 600; }
+.count { font-size: 30px; font-variant-numeric: tabular-nums; }
+.orb-wrap.done .orb-label { color: var(--text); }
+
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.durations { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+.durations button { min-width: 84px; }
+#choose { animation: fadein 0.4s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.actions { margin-top: 8px; }
+.stats { margin-top: 36px; color: var(--muted); font-size: 13px; }
+
+.block-reason { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--danger), transparent 85%); color: var(--danger); font-size: 13px; font-weight: 600; }
+.block-until { margin: 0 0 22px; color: var(--muted); }
+.orb-wrap.blocked .orb { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--danger), white 25%), var(--danger) 55%, color-mix(in srgb, var(--danger), black 40%)); animation: none; transform: scale(0.8); opacity: 0.5; box-shadow: none; }
+.orb-wrap.blocked .orb-label { color: var(--text); }
+.limit-msg { color: var(--warn); font-weight: 600; margin: 0 0 18px; }
+details { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 0 auto 20px; max-width: 440px; }
+summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.small { font-size: 13px; margin: 12px 0 4px; }
+.phrase { font-style: italic; margin: 0 0 10px; user-select: none; }
+details input { width: 100%; margin-bottom: 12px; }
+details .durations { justify-content: flex-start; margin-bottom: 4px; }

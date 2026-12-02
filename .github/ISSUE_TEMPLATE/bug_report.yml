@@ -1,0 +1,33 @@
+name: Bug report
+description: Something isn't working right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add example.com to the list
+        2. Visit example.com
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 146 / Zen 1.18
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Breathgate version
+      placeholder: "1.0.0"

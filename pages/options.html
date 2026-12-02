@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Breathgate · Settings</title>
+  <link rel="icon" href="../icons/icon.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div id="gate" class="gate hidden">
+    <div class="gate-box">
+      <div class="gate-orb" id="gateOrb"><span id="gateCount"></span></div>
+      <h2 id="gateTitle">Settings are locked.</h2>
+      <p class="muted" id="gateSub">Wait out the countdown to make changes. It only runs while this tab is open and in front.</p>
+      <div class="gate-actions">
+        <button class="primary hidden" id="gateUnlock">Unlock settings</button>
+        <button class="ghost" id="gateLeave">Never mind</button>
+      </div>
+    </div>
+  </div>
+  <div id="unlockBar" class="unlock-bar hidden">
+    <span>Settings unlocked · relocks in <b id="unlockLeft"></b></span>
+    <button class="ghost" id="relock">Lock now</button>
+  </div>
+  <main id="main">
+    <header>
+      <h1>Breathgate</h1>
+      <p class="muted">A pause before the sites that pull you in.</p>
+    </header>
+
+    <section class="card">
+      <h2>Gated sites</h2>
+      <form id="addForm" class="add">
+        <input id="addInput" placeholder="e.g. youtube.com" autocomplete="off">
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <p class="hint muted">Subdomains are included (adding <code>reddit.com</code> covers <code>old.reddit.com</code>). Leave a field blank to use the default.</p>
+      <table>
+        <thead>
+          <tr><th>On</th><th>Site</th><th>Mode</th><th>Wait (s)</th><th>Opens / day</th><th>Minutes / day</th><th></th></tr>
+        </thead>
+        <tbody id="sites"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Schedules</h2>
+        <button id="addSchedule">+ Add schedule</button>
+      </div>
+      <p class="hint muted">Hard-block sites by time of day. <b>Block during</b> locks sites inside the window. <b>Only allow during</b> locks them outside it. If the end time is earlier than the start, the window runs past midnight. New schedules start switched off, so set them up before you turn them on.</p>
+      <div id="schedules"></div>
+    </section>
+
+    <section class="card">
+      <h2>Block for a set time</h2>
+      <p class="hint muted">A hard lock that can't be cancelled or shortened until it runs out. You can also start one from the toolbar button.</p>
+      <div class="add">
+        <select id="lockTarget"><option value="*">All gated sites</option></select>
+        <input type="number" id="lockMinutes" min="1" value="60" style="width:90px">
+        <span class="muted" style="align-self:center">minutes</span>
+        <button class="primary" id="lockGo">Block</button>
+      </div>
+      <ul id="locks" class="locks"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Defaults</h2>
+      <div class="grid">
+        <label>Wait before opening <span class="muted">seconds</span>
+          <input type="number" min="0" max="300" id="delaySec"></label>
+        <label>Extra wait per open today <span class="muted">seconds</span>
+          <input type="number" min="0" max="60" id="progressiveStep"></label>
+        <label>Longest wait <span class="muted">seconds</span>
+          <input type="number" min="0" max="600" id="maxDelaySec"></label>
+        <label>Opens per day <span class="muted">0 = unlimited</span>
+          <input type="number" min="0" max="999" id="maxOpens"></label>
+        <label>Minutes per day <span class="muted">0 = unlimited</span>
+          <input type="number" min="0" max="1440" id="maxMinutes"></label>
+        <label>Session lengths offered <span class="muted">minutes, comma separated</span>
+          <input id="durations"></label>
+      </div>
+      <label class="wide">Sentence to type when you're over a limit
+        <input id="overridePhrase"></label>
+      <label class="check"><input type="checkbox" id="showTimer"> Show a countdown pill on the page during a session</label>
+      <div class="grid" style="margin-top:14px">
+        <label>Countdown before editing settings <span class="muted">seconds</span>
+          <input type="number" min="0" max="600" id="settingsDelaySec"></label>
+        <label>Settings stay unlocked for <span class="muted">minutes</span>
+          <input type="number" min="1" max="60" id="settingsUnlockMin"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="strict"> Strict mode: you can't edit, turn off, or remove a schedule or a blocked site while its block is active</label>
+      <p class="saved muted" id="saved">Saved</p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Last 7 days</h2>
+        <button class="ghost danger" id="reset">Reset stats</button>
+      </div>
+      <div id="chart" class="chart"></div>
+      <table class="stats">
+        <thead><tr><th>Site</th><th>Attempts</th><th>Opens</th><th>Turned back</th><th>Time</th></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="../shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

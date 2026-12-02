@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Take a breath</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../icons/icon.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="pause.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="site" id="site"></p>
+
+    <div class="orb-wrap" id="orbWrap">
+      <div class="orb" id="orb"></div>
+      <div class="orb-label">
+        <span id="breathText">Breathe in</span>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+
+    <h1 id="title">Take a breath.</h1>
+    <p class="sub" id="sub">Do you really need this right now?</p>
+
+    <!-- normal flow -->
+    <section id="choose" class="hidden">
+      <p class="label">Open for</p>
+      <div class="durations" id="durations"></div>
+    </section>
+
+    <!-- hard block: always / focus block / schedule -->
+    <section id="blocked" class="hidden">
+      <p class="block-reason" id="blockReason"></p>
+      <p class="block-until" id="blockUntil"></p>
+    </section>
+
+    <!-- daily limit reached -->
+    <section id="limit" class="hidden">
+      <p class="limit-msg" id="limitMsg"></p>
+      <details id="overrideBox">
+        <summary>I really need it</summary>
+        <p class="muted small">Type this to unlock one more session:</p>
+        <p class="phrase" id="phrase"></p>
+        <input id="phraseInput" autocomplete="off" spellcheck="false" placeholder="Type the sentence above">
+        <div class="durations" id="overrideDurations"></div>
+      </details>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="nevermind">I'll do something else</button>
+    </div>
+
+    <p class="stats" id="stats"></p>
+  </main>
+  <script src="../shared.js"></script>
+  <script src="pause.js"></script>
+</body>
+</html>

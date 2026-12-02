@@ -1,0 +1,64 @@
+{
+  "manifest_version": 2,
+  "name": "Breathgate",
+  "version": "1.3.1",
+  "description": "A breathing pause before distracting sites. Timed sessions, daily limits, schedules and hard blocks. All data stays on your device.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "breathgate@joshtsen.dev",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "idle",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "shared.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_title": "Breathgate",
+    "default_popup": "pages/popup.html"
+  },
+  "options_ui": {
+    "page": "pages/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    "pages/pause.html"
+  ],
+  "author": "Josh Tsen"
+}

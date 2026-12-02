@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong>Breathgate</strong>
+    <button class="ghost icon" id="settings" title="Settings">Settings</button>
+  </header>
+
+  <section class="totals">
+    <div><span id="tOpens">0</span><label>opens</label></div>
+    <div><span id="tBack">0</span><label>turned back</label></div>
+    <div><span id="tTime">0s</span><label>time spent</label></div>
+  </section>
+
+  <section id="current" class="current hidden">
+    <span id="curHost"></span>
+    <button id="curAction"></button>
+  </section>
+
+  <section class="lock">
+    <div class="lock-head">
+      <h2>Block for</h2>
+      <select id="lockTarget"><option value="*">All gated sites</option></select>
+    </div>
+    <div class="chips" id="lockChips">
+      <button data-m="30">30m</button>
+      <button data-m="60">1h</button>
+      <button data-m="120">2h</button>
+      <button data-m="240">4h</button>
+      <button data-m="custom">Custom</button>
+    </div>
+    <form class="custom hidden" id="customRow">
+      <input id="lockCustom" type="number" min="1" max="10080" placeholder="90" inputmode="numeric">
+      <span class="muted">minutes</span>
+      <button type="submit" class="primary" id="customNext">Next</button>
+      <button type="button" class="ghost" id="customCancel" title="Back">✕</button>
+    </form>
+    <div class="confirm hidden" id="lockConfirm">
+      <span id="lockConfirmText"></span>
+      <button class="danger-fill" id="lockGo">Lock it</button>
+      <button class="ghost" id="lockCancel">Cancel</button>
+    </div>
+    <ul id="locks" class="locks"></ul>
+  </section>
+
+  <section>
+    <h2>Today</h2>
+    <ul id="list"></ul>
+    <p class="muted empty hidden" id="empty">Nothing yet today.</p>
+  </section>
+
+  <script src="../shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
