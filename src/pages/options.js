@@ -4,6 +4,12 @@ const $ = (id) => document.getElementById(id);
 const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 let settings;
 let blocks = {};
+// Schedules and "Always block" modes as they were before this settings session.
+// These are what's actually enforced (and what strict mode locks) until the session ends.
+let committed = { schedules: [], modes: {} };
+
+// Keeps the session alive; closing this tab tells the background to apply pending changes.
+browser.runtime.connect({ name: "settings-session" });
 
 async function loadSettings() {
   const data = await browser.storage.local.get("settings");
@@ -17,6 +23,20 @@ async function loadSettings() {
 async function loadBlocks() {
   const res = await browser.runtime.sendMessage({ type: "blockInfo" });
   blocks = (res && res.blocks) || {};
+  const c = await browser.runtime.sendMessage({ type: "committedState" });
+  if (c) committed = { schedules: c.schedules || [], modes: c.modes || {} };
+}
+
+function committedSettings() {
+  const sites = {};
+  for (const [k, s] of Object.entries(settings.sites)) {
+    sites[k] = { ...s, mode: committed.modes[k] === "block" ? "block" : "pause" };
+  }
+  return { ...settings, sites, schedules: committed.schedules };
+}
+
+function committedSchedule(sch) {
+  return committed.schedules.find((c) => c.id === sch.id) || null;
 }
 
 let flashTimer;
@@ -31,18 +51,19 @@ async function save() {
 // A timed block or schedule (not "always block") is currently holding this site.
 function siteLocked(key) {
   if (!settings.strict) return null;
-  const r = TH.blockReasonAt(key, new Date(), settings, blocks);
+  const r = TH.blockReasonAt(key, new Date(), committedSettings(), blocks);
   return r && r.type !== "always" ? r : null;
 }
 
 function scheduleLocked(sch) {
-  return settings.strict && TH.scheduleBlocking(sch, new Date());
+  const c = committedSchedule(sch);
+  return settings.strict && !!c && TH.scheduleBlocking(c, new Date());
 }
 
 function anythingLocked() {
   const now = Date.now();
   if (Object.values(blocks).some((u) => u > now)) return true;
-  return settings.schedules.some((s) => TH.scheduleBlocking(s, new Date()));
+  return committed.schedules.some((s) => TH.scheduleBlocking(s, new Date()));
 }
 
 // ---------- sites ----------
@@ -74,6 +95,11 @@ function renderSites() {
       const tag = document.createElement("span");
       tag.className = "blocked-tag";
       tag.textContent = `· ${lock.label}`;
+      name.appendChild(tag);
+    } else if (s.mode === "block" && committed.modes[key] !== "block" && s.enabled !== false) {
+      const tag = document.createElement("span");
+      tag.className = "pending-tag";
+      tag.textContent = "· blocks when settings lock";
       name.appendChild(tag);
     }
 
@@ -168,7 +194,9 @@ function renderSchedules() {
 
   settings.schedules.forEach((sch, idx) => {
     const locked = scheduleLocked(sch);
-    const blocking = TH.scheduleBlocking(sch, new Date());
+    const c = committedSchedule(sch);
+    const blocking = !!c && TH.scheduleBlocking(c, new Date());
+    const willBlock = TH.scheduleBlocking(sch, new Date());
     const card = document.createElement("div");
     card.className = "sched" + (locked ? " locked" : "");
 
@@ -185,8 +213,17 @@ function renderSchedules() {
     name.value = sch.name;
     name.addEventListener("change", () => { sch.name = name.value.trim() || "Schedule"; save(); });
     const badge = document.createElement("span");
-    badge.className = "badge " + (blocking ? "active" : "idle");
-    badge.textContent = sch.enabled === false ? "Off" : blocking ? "Blocking now" : "Not blocking";
+    if (blocking) {
+      badge.className = "badge active";
+      badge.textContent = "Blocking now";
+    } else if (willBlock) {
+      badge.className = "badge pending";
+      badge.textContent = "Blocks when settings lock";
+      badge.title = "Takes effect when settings relock, you press Lock now, or you close this tab";
+    } else {
+      badge.className = "badge idle";
+      badge.textContent = sch.enabled === false ? "Off" : "Not blocking";
+    }
     const del = document.createElement("button");
     del.className = "ghost danger";
     del.textContent = "Delete";
@@ -567,6 +604,8 @@ function checkLock() {
     $("unlockLeft").textContent = TH.fmtClock((unlockedUntil - Date.now()) / 1000);
   } else if ($("gate").classList.contains("hidden")) {
     unlockedUntil = 0;
+    // Apply pending schedule changes right away rather than on the next background tick.
+    browser.runtime.sendMessage({ type: "lockSettings" });
     runGate(true);
   }
 }

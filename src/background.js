@@ -12,6 +12,41 @@ let allowances = {};  // { site: { expiresAt, grantedAt, minutes } }
 let blocks = {};      // { "*" | site: untilMs }  hard "Block for…" locks, can't be cancelled
 let ready = false;
 let settingsUnlockedUntil = 0;
+let settingsPorts = 0;
+
+// ---------- committed blocking rules ----------
+// Schedules and "Always block" only take effect when a settings session ends
+// (it relocks, "Lock now", or the settings tab closes). Until then the rules
+// from before the session keep running, so turning a schedule on doesn't
+// lock you out of the page you're still editing it in.
+let committed = { schedules: [], modes: {} };
+
+function commit() {
+  committed = {
+    schedules: structuredClone(settings.schedules || []),
+    modes: Object.fromEntries(
+      Object.entries(settings.sites || {}).map(([k, s]) => [k, s.mode === "block" ? "block" : "pause"])
+    )
+  };
+}
+
+function sessionOpen() {
+  return settingsUnlockedUntil > Date.now();
+}
+
+function endSession() {
+  settingsUnlockedUntil = 0;
+  commit();
+}
+
+// Settings with the committed schedules and modes swapped in.
+function effectiveSettings() {
+  const sites = {};
+  for (const [k, s] of Object.entries(settings.sites || {})) {
+    sites[k] = { ...s, mode: committed.modes[k] === "block" ? "block" : "pause" };
+  }
+  return { ...settings, sites, schedules: committed.schedules };
+}
 
 // ---------- persistence ----------
 
@@ -32,6 +67,7 @@ async function load() {
   allowances = data.allowances || {};
   blocks = data.blocks || {};
   pruneStats();
+  commit();
   ready = true;
 }
 
@@ -58,7 +94,18 @@ browser.storage.onChanged.addListener((changes, area) => {
     for (const key of Object.keys(allowances)) {
       if (!settings.sites[key] || settings.sites[key].enabled === false) delete allowances[key];
     }
+    if (!sessionOpen()) commit();
   }
+});
+
+// The settings page holds a port open; closing the last settings tab ends the session.
+browser.runtime.onConnect.addListener((port) => {
+  if (port.name !== "settings-session") return;
+  settingsPorts += 1;
+  port.onDisconnect.addListener(() => {
+    settingsPorts = Math.max(0, settingsPorts - 1);
+    if (settingsPorts === 0 && settingsUnlockedUntil) endSession();
+  });
 });
 
 function dayStats(key) {
@@ -89,7 +136,7 @@ function hasAllowance(key) {
 }
 
 function blockNow(key) {
-  return TH.blockReasonAt(key, new Date(), settings, blocks);
+  return TH.blockReasonAt(key, new Date(), effectiveSettings(), blocks);
 }
 
 function limitState(key) {
@@ -139,6 +186,7 @@ function endAllowance(key, reason) {
 async function tick() {
   if (!ready) return;
   const now = Date.now();
+  if (settingsUnlockedUntil && !sessionOpen()) endSession();
 
   for (const [key, a] of Object.entries(allowances)) {
     if (blockNow(key)) endAllowance(key, "blocked");
@@ -206,7 +254,7 @@ const handlers = {
     const reason = blockNow(key);
     return {
       key,
-      block: reason ? { ...reason, until: TH.blockedUntil(key, settings, blocks) } : null,
+      block: reason ? { ...reason, until: TH.blockedUntil(key, effectiveSettings(), blocks) } : null,
       cfg,
       today: { ...st },
       delaySec: delayFor(key),
@@ -318,8 +366,12 @@ const handlers = {
   },
 
   async lockSettings() {
-    settingsUnlockedUntil = 0;
+    endSession();
     return { ok: true };
+  },
+
+  async committedState() {
+    return { schedules: committed.schedules, modes: committed.modes, sessionOpen: sessionOpen() };
   },
 
   async blockInfo() {

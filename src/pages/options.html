@@ -20,7 +20,7 @@
     </div>
   </div>
   <div id="unlockBar" class="unlock-bar hidden">
-    <span>Settings unlocked · relocks in <b id="unlockLeft"></b></span>
+    <span>Settings unlocked · relocks in <b id="unlockLeft"></b> <span class="note">· schedule and Always-block changes start when settings lock or you close this tab</span></span>
     <button class="ghost" id="relock">Lock now</button>
   </div>
   <main id="main">
@@ -49,7 +49,7 @@
         <h2>Schedules</h2>
         <button id="addSchedule">+ Add schedule</button>
       </div>
-      <p class="hint muted">Hard-block sites by time of day. <b>Block during</b> locks sites inside the window. <b>Only allow during</b> locks them outside it. If the end time is earlier than the start, the window runs past midnight. New schedules start switched off, so set them up before you turn them on.</p>
+      <p class="hint muted">Hard-block sites by time of day. <b>Block during</b> locks sites inside the window. <b>Only allow during</b> locks them outside it. If the end time is earlier than the start, the window runs past midnight. Changes here (and to Always block) take effect when this settings session ends: when settings relock, you press Lock now, or you close the tab. New schedules start switched off.</p>
       <div id="schedules"></div>
     </section>
 

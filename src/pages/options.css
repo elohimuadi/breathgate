@@ -68,3 +68,7 @@ select { padding: 6px 8px; }
 .unlock-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 8px; font-size: 13px;
   background: color-mix(in srgb, var(--warn), transparent 85%); color: var(--warn); }
 .unlock-bar button { padding: 4px 12px; font-size: 12px; color: var(--warn); }
+
+.badge.pending { background: color-mix(in srgb, var(--warn), transparent 82%); color: var(--warn); }
+.pending-tag { font-size: 11px; color: var(--warn); margin-left: 6px; font-weight: 600; }
+.unlock-bar .note { color: var(--muted); font-size: 12px; }
